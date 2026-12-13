@@ -17,7 +17,7 @@ function useVendors() {
             },
             (err) => {
                 console.error("Error fetching vendors:", err);
-                setError(err);
+                setError(err.message || String(err));
                 setLoading(false);
             }
         );

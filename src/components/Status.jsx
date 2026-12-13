@@ -7,9 +7,12 @@ export function Loading() {
 }
 
 export function ErrorMessage({ message, onRetry }) {
+    const errorText =
+        typeof message === "string" ? message : message?.message || String(message);
+
     return (
         <div className="card error" role="alert">
-            <p>Could not load menus: {message}</p>
+            <p>Could not load menus: {errorText}</p>
 
             <button className="btn" type="button" onClick={onRetry}>
                 Try Again

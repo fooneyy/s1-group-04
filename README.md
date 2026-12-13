@@ -3,16 +3,17 @@ CampusEats for IIUM: one app, every member's shop.
 Live: https://s1-group-04.web.app
 
 ## Members
-| Matric  | Role       | Shop        | Feature | Branch          | Folder               |
-|---------|------------|-------------|---------|-----------------|----------------------|
-|  | Setup lead |  |  |  |  |
-|  | Member     |  |  |  |  |
-|  | Member     |  |  |  |  |
+| Matric  | Role       | Shop               | Feature    | Branch          | Folder                    |
+|---------|------------|--------------------|------------|-----------------|---------------------------|
+| 2415293 | Setup lead | Iman's Steak House | Favourites |feature/iman-shop| src/features/favourites/  |
+| 2410285 | Member     |  |  |  |  |
+| 2417109 | Member     |  |  |  |  |
 
 ## Features
-| Feature | Problem it solves (who it helps) | Screen / route | Firestore data | Offline strategy |
-|---------|----------------------------------|----------------|----------------|------------------|
-| Ratings | Students can't tell which stall is good | /shop/:id (stars) | reviews | Stale-While-Revalidate |
+| Feature | Problem it solves (who it helps)        | Screen / route    | Firestore data | Offline strategy     |
+|---------|-----------------------------------------|-------------------|----------------|----------------------|
+| Ratings | Students can't tell which stall is good | /shop/:id (stars) |     reviews    |Stale-While-Revalidate|
+| Favorites | Save menu items for later | /favorites | users/{uid}/favorites/{id} | Cached offline; syncs online|
 
 ## Run it
 1. git clone <https://github.com/fooneyy/s1-group-04> && cd s1-group-04
