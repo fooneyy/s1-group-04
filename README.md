@@ -5,16 +5,17 @@ Live: https://s1-group-04.web.app
 ## Members
 | Matric  | Role       | Shop        | Feature | Branch          | Folder               |
 |---------|------------|-------------|---------|-----------------|----------------------|
-| 2415293 | Setup lead |  | Favourites |  |  |
+| 2415293 | Setup lead | Iman's Steak House | Favourites | feature/iman-shop | src/features/favourites/  |
 | 2417109 | Member     |  |  |  |  |
 | 2410285 | Member     | Healthy Bites | Allergen and Halal Info | feature-allergen | src/features/allergen/ |
 
 ## Features
 | Feature | Problem it solves (who it helps) | Screen / route | Firestore data | Offline strategy |
 |---------|----------------------------------|----------------|----------------|------------------|
-| Favourites |  |  |  |  |
+| Favorites | Save menu items for later | /favorites | users/{uid}/favorites/{id} | Cached offline; syncs online|
 |  |  |  |  |  |
-| Allergen and Halal Info | Helps students with allergies or dietary needs can avoid unsafe food by showing clear halal/allergen info | `/shop/:id` | `allergens` and `halal` fields on each menu item | Cached menu using Workbox |
+| Allergen and Halal Info | Helps students with allergies or dietary needs by showing clear halal/allergen info | `/shop/:id` | `allergens` and `halal` fields on each menu item | Cached menu using Workbox |
+
 
 ## Run it
 1. git clone <https://github.com/fooneyy/s1-group-04> && cd s1-group-04

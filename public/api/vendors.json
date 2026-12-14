@@ -1,0 +1,108 @@
+[
+    {
+        "id": "2415293-my-restaurant",
+        "name": "Iman's Steakhouse",
+        "location": "Mahallah Aminah, Block A",
+        "openHours": "7:00 am - 10:00 pm",
+        "isOpen": true,
+        "menu": [
+            {
+                "id": "2415293-my-1",
+                "name": "Ribeye Steak",
+                "description": "Juicy grilled ribeye served with mashed potatoes and black pepper sauce",
+                "price": 28,
+                "category": "Steak",
+                "available": true
+            },
+            {
+                "id": "2415293-my-2",
+                "name": "Tomahawk Steak",
+                "description": "Thick-cut bone-in ribeye steak, flame-grilled and served with signature sauce",
+                "price": 95,
+                "category": "Steak",
+                "available": true
+            },
+            {
+                "id": "2415293-my-3",
+                "name": "New York Striploin",
+                "description": "Premium striploin steak with a rich beefy flavour, grilled to perfection",
+                "price": 55,
+                "category": "Steak",
+                "available": true
+            },
+            {
+                "id": "2415293-my-4",
+                "name": "Grilled Lamb Chop",
+                "description": "Tender lamb chops with rosemary sauce, fries and vegetables",
+                "price": 25,
+                "category": "Steak",
+                "available": true
+            },
+            {
+                "id": "2415293-my-5",
+                "name": "Signature Beef Burger",
+                "description": "Juicy beef patty with cheddar cheese, lettuce and house sauce",
+                "price": 16,
+                "category": "Western",
+                "available": true
+            },
+            {
+                "id": "2415293-my-6",
+                "name": "Chicken Carbonara",
+                "description": "Creamy spaghetti with grilled chicken and parmesan cheese",
+                "price": 13,
+                "category": "Pasta",
+                "available": true
+            },
+            {
+                "id": "2415293-my-7",
+                "name": "Beef Bolognese",
+                "description": "Spaghetti topped with rich homemade beef tomato sauce",
+                "price": 12,
+                "category": "Pasta",
+                "available": true
+            },
+            {
+                "id": "2415293-my-8",
+                "name": "Creamy Mushroom Soup",
+                "description": "Rich mushroom soup served with toasted garlic bread",
+                "price": 7,
+                "category": "Sides",
+                "available": true
+            },
+            {
+                "id": "2415293-my-9",
+                "name": "Loaded Cheese Fries",
+                "description": "Golden fries topped with melted cheese sauce",
+                "price": 7,
+                "category": "Sides",
+                "available": true
+            },
+            {
+                "id": "2415293-my-10",
+                "name": "Lemon Iced Tea",
+                "description": "Refreshing lemon tea served over ice",
+                "price": 3,
+                "category": "Drinks",
+                "available": true
+            },
+            {
+                "id": "2415293-my-11",
+                "name": "Coca-Cola",
+                "description": "Chilled original Coca-Cola",
+                "price": 3,
+                "category": "Drinks",
+                "available": true
+            },
+            {
+                "id": "2415293-my-12",
+                "name": "Sprite",
+                "description": "Refreshing lemon-lime soft drink",
+                "price": 3,
+                "category": "Drinks",
+                "available": true
+            }
+        ]
+    }
+]
+
