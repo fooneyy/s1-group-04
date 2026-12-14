@@ -61,6 +61,7 @@ function RegisterPage() {
                     id="email"
                     type="email"
                     value={email}
+                    autoComplete="username"
                     onChange={(e) => setEmail(e.target.value)}
                     required
                 />
@@ -70,6 +71,7 @@ function RegisterPage() {
                     id="password"
                     type="password"
                     value={password}
+                    autoComplete="current-password"
                     onChange={(e) => setPassword(e.target.value)}
                     required
                 />

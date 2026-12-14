@@ -560,3 +560,160 @@ a.card:hover {
 .error {
     border-left: 4px solid #b3261e;
 }
+
+/* Allergen and Halal Information feature */
+
+.food-info {
+    margin: 0.75rem 0;
+    padding: 0.75rem;
+    background: #f5f8f7;
+    border: 1px solid #dce8e5;
+    border-radius: 8px;
+    font-size: 0.88rem;
+}
+
+.food-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.halal-badge,
+.allergen-tag {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.halal-vendor-declared-halal {
+    color: #155d36;
+    background: #e1f4e8;
+}
+
+.halal-not-halal {
+    color: #8b2626;
+    background: #fce8e6;
+}
+
+.halal-unknown {
+    color: #5d6470;
+    background: #e9edf1;
+}
+
+.allergen-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.allergen-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.allergen-tag {
+    color: #70420b;
+    background: #fff0d5;
+}
+
+.food-info-note {
+    margin: 0.55rem 0 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+    line-height: 1.4;
+}
+
+.allergen-filter {
+    margin: 1rem 0;
+}
+
+.allergen-filter-heading {
+    align-items: flex-start;
+}
+
+.allergen-filter-heading h3 {
+    margin: 0;
+}
+
+.allergen-filter-options,
+.allergen-editor-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1rem;
+    border: 0;
+    padding: 0;
+    margin: 0.75rem 0 0;
+}
+
+.allergen-checkbox,
+.allergen-editor-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+}
+
+.allergen-editor-options legend {
+    font-weight: 650;
+    margin-bottom: 0.4rem;
+}
+
+.allergen-editor-options {
+    padding: 0.6rem 0;
+}
+
+.dietary-editor {
+    margin: 0.5rem 0 1rem;
+    padding: 0.75rem;
+    background: #f7f9f8;
+    border-radius: 8px;
+}
+
+.dietary-editor h4 {
+    margin: 0 0 0.5rem;
+}
+
+.dietary-editor select,
+.form select {
+    width: 100%;
+    padding: 0.55rem;
+    border: 1px solid #c5cbd3;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.menu-manager-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e4e7eb;
+}
+
+.menu-manager-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+}
+
+@media (max-width: 720px) {
+    .menu-manager-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .allergen-filter-heading {
+        flex-direction: column;
+    }
+
+    .food-info {
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 640px) {
+    .menu-manager-item .cart-line {
+        grid-template-columns: 1fr;
+        align-items: start;
+        gap: 0.55rem;
+    }
+}
