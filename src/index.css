@@ -176,6 +176,29 @@ button.card:hover {
 .card h3 {
     font-size: 1.05rem;
 }
+.menu-card {
+    position: relative;
+}
+.favorite-button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid #d5dfdd;
+    border-radius: 50%;
+    background: #fff;
+    color: #b3261e;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.favorite-button[aria-pressed="true"] {
+    background: #fdecea;
+    border-color: #f5c2c7;
+}
 .tag {
     display: inline-block;
     margin: 0 0 0.3rem;

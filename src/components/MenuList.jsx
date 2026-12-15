@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import MenuItemCard from "./MenuItemCard.jsx";
 import useCart from "../hooks/useCart.js";
+import useFavorites from "../hooks/useFavorites.js";
 import AllergenFilter from "../features/allergens/AllergenFilter.jsx";
 
 function MenuList({ items }) {
     const { addToCart } = useCart();
+    const { isFavorite, toggleFavorite } = useFavorites();
 
     const [excludedAllergens, setExcludedAllergens] = useState([]);
 
@@ -43,6 +45,8 @@ function MenuList({ items }) {
                             key={item.id}
                             item={item}
                             onAdd={addToCart}
+                            isFavorite={isFavorite(item)}
+                            onToggleFavorite={toggleFavorite}
                         />
                     ))}
                 </div>

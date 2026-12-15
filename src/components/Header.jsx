@@ -25,6 +25,7 @@ function Header() {
                 <NavLink to="/" end>
                     Vendors
                 </NavLink>
+                <NavLink to="/favorites">Favourites</NavLink>
                 <NavLink to="/orders">My Orders</NavLink>
                 <NavLink to="/cart" className="cart">
                     Cart

@@ -1,11 +1,20 @@
 import { memo } from "react";
 import AllergenHalalInfo from "../features/allergens/AllergenHalalInfo";
 
-function MenuItemCard({ item, onAdd }) {
+function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite }) {
     const available = item.available !== false;
 
     return (
         <article className="card menu-card">
+            <button
+                type="button"
+                className="favorite-button"
+                aria-label={`${isFavorite ? "Remove from" : "Add to"} favourites: ${item.name}`}
+                aria-pressed={isFavorite}
+                onClick={() => onToggleFavorite(item)}
+            >
+                {isFavorite ? "♥" : "♡"}
+            </button>
             {item.photoUrl ? (
                 <img className="photo" alt={item.name} loading="lazy"/>
             ) : (
