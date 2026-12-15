@@ -8,11 +8,16 @@ import userEvent from "@testing-library/user-event";
 import AllergenHalalInfo from "../features/allergens/AllergenHalalInfo.jsx";
 import AllergenFilter from "../features/allergens/AllergenFilter.jsx";
 import MenuList from "../components/MenuList.jsx";
+import FavoritesProvider from "../context/FavoritesProvider.jsx";
 
 vi.mock("../hooks/useCart.js", () => ({
     default: () => ({
         addToCart: vi.fn(),
     }),
+}));
+
+vi.mock("../hooks/useAuth.js", () => ({
+    useAuth: () => ({ user: { uid: "student-1" } }),
 }));
 
 describe("Allergen and Halal Information", () => {
@@ -45,26 +50,28 @@ describe("Allergen and Halal Information", () => {
         const user = userEvent.setup();
 
         render(
-            <MenuList
-                items={[
-                    {
-                        id: "a",
-                        name: "Peanut noodles",
-                        description: "",
-                        price: 5,
-                        category: "Meals",
-                        allergens: ["Peanuts"],
-                    },
-                    {
-                        id: "b",
-                        name: "Plain rice",
-                        description: "",
-                        price: 3,
-                        category: "Meals",
-                        allergens: [],
-                    },
-                ]}
-            />,
+            <FavoritesProvider>
+                <MenuList
+                    items={[
+                        {
+                            id: "a",
+                            name: "Peanut noodles",
+                            description: "",
+                            price: 5,
+                            category: "Meals",
+                            allergens: ["Peanuts"],
+                        },
+                        {
+                            id: "b",
+                            name: "Plain rice",
+                            description: "",
+                            price: 3,
+                            category: "Meals",
+                            allergens: [],
+                        },
+                    ]}
+                />
+            </FavoritesProvider>,
         );
 
         expect(screen.getByText("Peanut noodles")).toBeInTheDocument();
