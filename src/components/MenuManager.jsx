@@ -6,13 +6,16 @@ import {
     setItemAvailable,
     deleteMenuItem,
 } from "../services/vendors.js";
+import { ALLERGEN_OPTIONS, HALAL_STATUSES } from "../features/allergens/allergenOptions.js";
+import MenuItemDietaryEditor from "../features/allergens/MenuItemDietaryEditor.jsx";
 
 const EMPTY = {
     name: "",
     description: "",
     price: "",
     category: "",
-    photoUrl: "",
+    allergens: [],
+    halalStatus: "unknown",
 };
 
 function MenuManager({ vendorId }) {
@@ -22,6 +25,15 @@ function MenuManager({ vendorId }) {
 
     const handleChange = (e) =>
         setValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+
+    function toggleNewAllergen(allergen) {
+        setValues((prev) => ({
+            ...prev,
+            allergens: prev.allergens.includes(allergen)
+                ? prev.allergens.filter((value) => value !== allergen)
+                : [...prev.allergens, allergen],
+        }));
+    }
 
     async function handleAdd(e) {
         e.preventDefault();
@@ -37,6 +49,12 @@ function MenuManager({ vendorId }) {
                 ...values,
                 name: values.name.trim(),
                 price,
+                photoUrl: values.photoUrl || null,
+                allergens: Array.isArray(values.allergens) ? values.allergens : [],
+                halalStatus: HALAL_STATUSES.has(values.halalStatus)
+                    ? values.halalStatus
+                    : "unknown",
+                available: true,
             });
             setValues(EMPTY);
         } catch (err) {
@@ -79,14 +97,11 @@ function MenuManager({ vendorId }) {
 
             <form className="card form" onSubmit={handleAdd}>
                 <h3>Add an item</h3>
-                {["name", "description", "price", "category", "photoUrl"].map(
+                {["name", "description", "price", "category", "allergens"].map(
                     (f) => (
                         <input
                             key={f}
                             name={f}
-                            placeholder={
-                                f === "photoUrl" ? "Photo link (optional)" : f
-                            }
                             type={f === "price" ? "number" : "text"}
                             step={f === "price" ? "0.01" : undefined}
                             value={values[f]}
@@ -94,6 +109,29 @@ function MenuManager({ vendorId }) {
                         />
                     ),
                 )}
+                <label htmlFor="new-halal-status">Halal status</label>
+                <select id="new-halal-status" name="halalStatus" value={values.halalStatus} onChange={handleChange}>
+                    {HALAL_STATUSES.map((status) => (
+                        <option value={status.value} key={status.value}>
+                            {status.label}
+                        </option>
+                    ))}
+                </select>
+                <fieldset className="allergen-editor-options">
+                    <legend>Contains these allergens</legend>
+                    {ALLERGEN_OPTIONS.map((allergen) => (
+                        <label key={allergen}>
+                            <input
+                                type="checkbox"
+                                name="allergens"
+                                value={allergen}
+                                checked={values.allergens.includes(allergen)}
+                                onChange={() => toggleNewAllergen(allergen)}
+                            />
+                            {allergen}
+                        </label>
+                    ))}
+                </fieldset>
                 {error && (
                     <p className="field-error" role="alert">
                         {error}

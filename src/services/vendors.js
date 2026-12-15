@@ -15,6 +15,12 @@ import { db } from "../firebase.js";
 
 const list = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }));
 
+const HALAL_STATUSES = new Set([
+    "unknown",
+    "vendor-declared-halal",
+    "not-halal",
+]);
+
 // Students only see approved stalls (and the rules only allow that query).
 export function subscribeToVendors(onData, onError) {
     // TODO 2: const q = query(collection(db, 'vendors'), where(...)) approved must be true
@@ -85,12 +91,23 @@ export async function addMenuItem(vendorId, item) {
     await setDoc(ref, {
         ...item,
         photoUrl: item.photoUrl || null,
+        allergens: Array.isArray(item.allergens) ? item.allergens : [],
+        halalStatus: HALAL_STATUSES.has(item.halalStatus)
+            ? item.halalStatus
+            : "unknown",
         available: true,
     });
 }
 
 export const setItemAvailable = (vendorId, itemId, available) =>
     updateDoc(doc(db, "vendors", vendorId, "menu", itemId), { available });
+
+//Allergen and Halal Information: Update only the dietary fields on one menu item
+export const updateMenuItemInfo = (vendorId, itemId, { allergens, halalStatus }) =>
+    updateDoc(doc(db, "vendors", vendorId, "menu", itemId), {
+        allergens: Array.isArray(allergens) ? allergens : [],
+        halalStatus: HALAL_STATUSES.has(halalStatus) ? halalStatus : "unknown",
+    });
 
 export const deleteMenuItem = (vendorId, itemId) =>
     deleteDoc(doc(db, "vendors", vendorId, "menu", itemId));
@@ -109,7 +126,13 @@ export async function seedDemoData(vendors) {
         });
 
         for (const { id: itemId, ...item } of menu) {
-            batch.set(doc(db, "vendors", id, "menu", itemId), item);
+            batch.set(doc(db, "vendors", id, "menu", itemId), {
+                ...item,
+                allergens: Array.isArray(item.allergens) ? item.allergens : [],
+                halalStatus: HALAL_STATUSES.has(item.halalStatus)
+                    ? item.halalStatus
+                    : "unknown",
+            });
         }
     }
 
