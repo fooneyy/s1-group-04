@@ -87,20 +87,39 @@ export const setVendorOpen = (vendorId, isOpen) =>
     updateDoc(doc(db, "vendors", vendorId), { isOpen });
 
 export async function addMenuItem(vendorId, item) {
-    const ref = doc(collection(db, "vendors", vendorId, "menu"));
+    const ref = doc(
+        collection(db, "vendors", vendorId, "menu")
+    );
+
     await setDoc(ref, {
         ...item,
         photoUrl: item.photoUrl || null,
-        allergens: Array.isArray(item.allergens) ? item.allergens : [],
+
+        allergens: Array.isArray(item.allergens)
+            ? item.allergens
+            : [],
+
         halalStatus: HALAL_STATUSES.has(item.halalStatus)
             ? item.halalStatus
             : "unknown",
+
         available: true,
+        soldOut: false,
     });
 }
 
-export const setItemAvailable = (vendorId, itemId, available) =>
-    updateDoc(doc(db, "vendors", vendorId, "menu", itemId), { available });
+export const setItemAvailable = (
+    vendorId,
+    itemId,
+    available
+) =>
+    updateDoc(
+        doc(db, "vendors", vendorId, "menu", itemId),
+        {
+            available: available,
+            soldOut: !available,
+        }
+    );
 
 //Allergen and Halal Information: Update only the dietary fields on one menu item
 export const updateMenuItemInfo = (vendorId, itemId, { allergens, halalStatus }) =>
@@ -126,13 +145,30 @@ export async function seedDemoData(vendors) {
         });
 
         for (const { id: itemId, ...item } of menu) {
-            batch.set(doc(db, "vendors", id, "menu", itemId), {
-                ...item,
-                allergens: Array.isArray(item.allergens) ? item.allergens : [],
-                halalStatus: HALAL_STATUSES.has(item.halalStatus)
-                    ? item.halalStatus
-                    : "unknown",
-            });
+
+            const isAvailable =
+                item.available !== false &&
+                item.soldOut !== true;
+
+            batch.set(
+                doc(db, "vendors", id, "menu", itemId),
+                {
+                    ...item,
+
+                    allergens: Array.isArray(item.allergens)
+                        ? item.allergens
+                        : [],
+
+                    halalStatus: HALAL_STATUSES.has(
+                        item.halalStatus
+                    )
+                        ? item.halalStatus
+                        : "unknown",
+
+                    available: isAvailable,
+                    soldOut: !isAvailable,
+                }
+            );
         }
     }
 

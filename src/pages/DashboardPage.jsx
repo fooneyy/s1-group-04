@@ -8,11 +8,14 @@ import { Loading } from "../components/Status.jsx";
 
 function DashboardPage() {
     const { user } = useAuth();
-    const { data: vendor, loading } = useSubscription(subscribeToMyVendor, [
-        user?.uid
-    ]);
+
+    const { data: vendor, loading } = useSubscription(
+        subscribeToMyVendor,
+        [user?.uid]
+    );
 
     if (loading) return <Loading />;
+
     if (!vendor)
         return (
             <p className="muted">
@@ -23,18 +26,52 @@ function DashboardPage() {
 
     return (
         <section>
-            <h2 className="section-title">{vendor.name} dashboard</h2>
+            <h2 className="section-title">
+                {vendor.name} dashboard
+            </h2>
+
+            {/* Existing shop status */}
             <label>
                 <input
                     type="checkbox"
                     checked={vendor.isOpen}
-                    onChange={(e) => setVendorOpen(vendor.id, e.target.checked)}
+                    onChange={(e) =>
+                        setVendorOpen(vendor.id, e.target.checked)
+                    }
                 />{" "}
                 Open now
             </label>
-            
+
+            {/* Opening Hours and Sold Out Feature */}
+            <div
+                className="card"
+                style={{ margin: "16px 0", padding: "16px" }}
+            >
+                <h3>Shop Availability Management</h3>
+
+                <p className="muted">
+                    Manage your shop opening hours and food availability.
+                </p>
+
+                <p>
+                    <strong>Current opening hours:</strong>{" "}
+                    {vendor.openHours || "Not specified"}
+                </p>
+
+             <Link
+    to="/manage-shop"
+    className="btn manage-shop-btn"
+>
+    Manage Opening Hours &amp; Food Availability
+</Link>
+            </div>
+
+            {/* Existing vendor orders */}
             <VendorOrders ownerUid={user.uid} />
+
+            {/* Existing menu management */}
             <MenuManager vendorId={vendor.id} />
+
         </section>
     );
 }

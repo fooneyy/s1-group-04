@@ -1,71 +1,201 @@
 rules_version = '2';
+
 service cloud.firestore {
     match /databases/{database}/documents {
-        function signedIn() { return request.auth != null; }
-        function isUser(uid) { return signedIn() && request.auth.uid == uid; }
-        function userDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
-        function isAdmin() { return signedIn() && exists(userDoc()) && get(userDoc()).data.role == 'admin'; }
-        function vendorOwner(vendorId) {
-            return get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid;
+
+        function signedIn() {
+            return request.auth != null;
         }
+
+        function isUser(uid) {
+            return signedIn() &&
+                request.auth.uid == uid;
+        }
+
+        function userDoc() {
+            return /databases/$(database)/documents/users/$(request.auth.uid);
+        }
+
+        function isAdmin() {
+            return signedIn()
+                && exists(userDoc())
+                && get(userDoc()).data.role == 'admin';
+        }
+
+        function vendorOwner(vendorId) {
+            return get(
+                /databases/$(database)/documents/vendors/$(vendorId)
+            ).data.ownerUid;
+        }
+
+        // Opening Hours and Sold Out feature
+
+        function ownsVendor(vendorId) {
+            return signedIn()
+                && vendorOwner(vendorId) == request.auth.uid;
+        }
+
+        function validOpeningHours() {
+            return request.resource.data.openHours is string
+                && request.resource.data.openHours.matches(
+                    '^([01][0-9]|2[0-3]):[0-5][0-9] - ([01][0-9]|2[0-3]):[0-5][0-9]$'
+                );
+        }
+
+        function validAvailability() {
+            return request.resource.data.available is bool
+                && request.resource.data.soldOut is bool
+                && request.resource.data.available
+                    != request.resource.data.soldOut;
+        }
+
+        // Users
 
         match /users/{uid} {
+
             allow read: if isUser(uid) || isAdmin();
-            allow create: if isUser(uid) && request.resource.data.role == 'student';
-            allow update: if isAdmin() || (isUser(uid) && request.resource.data.role == resource.data.role);
+
+            allow create: if isUser(uid)
+                && request.resource.data.role == 'student';
+
+            allow update: if isAdmin()
+                || (
+                    isUser(uid)
+                    && request.resource.data.role
+                        == resource.data.role
+                );
+
             allow delete: if isAdmin();
         }
 
+        // Vendors
+
         match /vendors/{vendorId} {
-            allow read: if resource.data.approved == true || isAdmin()
-                || (signedIn() && resource.data.ownerUid == request.auth.uid);
-            allow create: if isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid
-                && request.resource.data.approved == false);
-            allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid
-                && request.resource.data.approved == resource.data.approved
-                && request.resource.data.ownerUid == resource.data.ownerUid);
+
+            allow read: if resource.data.approved == true
+                || isAdmin()
+                || (
+                    signedIn()
+                    && resource.data.ownerUid == request.auth.uid
+                );
+
+            allow create: if isAdmin()
+                || (
+                    signedIn()
+                    && request.resource.data.ownerUid
+                        == request.auth.uid
+                    && request.resource.data.approved == false
+                );
+
+            allow update: if (
+                isAdmin()
+                || (
+                    signedIn()
+                    && resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.approved
+                        == resource.data.approved
+                    && request.resource.data.ownerUid
+                        == resource.data.ownerUid
+                )
+            )
+            && (
+                !request.resource.data.diff(resource.data)
+                    .affectedKeys().hasAny(['openHours'])
+                || validOpeningHours()
+            );
+
             allow delete: if isAdmin();
 
+            // Vendor menu
+
             match /menu/{itemId} {
+
                 allow read: if true;
-                allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+
+                allow create: if (
+                    isAdmin() || ownsVendor(vendorId)
+                )
+                && validAvailability();
+
+                allow update: if (
+                    isAdmin() || ownsVendor(vendorId)
+                )
+                && (
+                    !request.resource.data.diff(resource.data)
+                        .affectedKeys()
+                        .hasAny(['available', 'soldOut'])
+                    || validAvailability()
+                );
+
+                allow delete: if isAdmin()
+                    || ownsVendor(vendorId);
             }
         }
 
+        // Orders
+
         match /orders/{orderId} {
-            allow read: if signedIn() && (resource.data.studentUid == request.auth.uid
-                || resource.data.vendorOwnerUid == request.auth.uid || isAdmin());
 
-            // TODO 4 (create): signed in, AND studentUid == request.auth.uid,
-            // AND status == 'Received', AND vendorOwnerUid == vendorOwner(request.resource.data.vendorId)
+            allow read: if signedIn()
+                && (
+                    resource.data.studentUid == request.auth.uid
+                    || resource.data.vendorOwnerUid
+                        == request.auth.uid
+                    || isAdmin()
+                );
+
             allow create: if signedIn()
-                && request.resource.data.studentUid == request.auth.uid
+                && request.resource.data.studentUid
+                    == request.auth.uid
                 && request.resource.data.status == 'Received'
-                && request.resource.data.vendorOwnerUid == vendorOwner(request.resource.data.vendorId);
+                && request.resource.data.vendorOwnerUid
+                    == vendorOwner(
+                        request.resource.data.vendorId
+                    );
 
-            // TODO 5 (update): signed in, AND resource.data.vendorOwnerUid == request.auth.uid,
-            // AND only the status field changes to the exact next status (no skipping)
+            // Vendor order status updates
+
             allow update: if signedIn()
-                && resource.data.vendorOwnerUid == request.auth.uid
-                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-                && ((resource.data.status == 'Received' && request.resource.data.status == 'Preparing')
-                || (resource.data.status == 'Preparing' && request.resource.data.status == 'Ready')
-                || (resource.data.status == 'Ready' && request.resource.data.status == 'Collected'));
+                && resource.data.vendorOwnerUid
+                    == request.auth.uid
+                && request.resource.data.diff(resource.data)
+                    .affectedKeys().hasOnly(['status'])
+                && (
+                    (
+                        resource.data.status == 'Received'
+                        && request.resource.data.status
+                            == 'Preparing'
+                    )
+                    || (
+                        resource.data.status == 'Preparing'
+                        && request.resource.data.status == 'Ready'
+                    )
+                    || (
+                        resource.data.status == 'Ready'
+                        && request.resource.data.status
+                            == 'Collected'
+                    )
+                );
 
-            // TODO 6 (Week 6 B5, the student's own Update and Delete): signed in,
-            // AND resource.data.studentUid == request.auth.uid,
-            // AND resource.data.status == 'Received',
-            // AND within 5 minutes of createdAt
+            // Student pickup time updates
+
             allow update: if signedIn()
                 && resource.data.studentUid == request.auth.uid
                 && resource.data.status == 'Received'
-                && request.time < resource.data.createdAt + duration.value(5, 'm')
-                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime']);
+                && request.time
+                    < resource.data.createdAt
+                        + duration.value(5, 'm')
+                && request.resource.data.diff(resource.data)
+                    .affectedKeys().hasOnly(['pickupTime']);
+
+            // Student order cancellation
 
             allow delete: if signedIn()
                 && resource.data.studentUid == request.auth.uid
                 && resource.data.status == 'Received'
-                && request.time < resource.data.createdAt + duration.value(5, 'm');
+                && request.time
+                    < resource.data.createdAt
+                        + duration.value(5, 'm');
         }
     }
 }
