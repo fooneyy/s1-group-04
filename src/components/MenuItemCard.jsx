@@ -2,10 +2,20 @@ import { memo } from "react";
 import AllergenHalalInfo from "../features/allergens/AllergenHalalInfo";
 
 function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite }) {
-    const available = item.available !== false;
+
+    // Opening Hours and Sold Out feature
+    const isSoldOut = item.soldOut === true;
+    const available = item.available !== false && !isSoldOut;
+
+    // Prevent errors if the price is missing or invalid
+    const hasValidPrice =
+        typeof item.price === "number" &&
+        Number.isFinite(item.price);
 
     return (
         <article className="card menu-card">
+
+            {/* Existing favourite feature */}
             <button
                 type="button"
                 className="favorite-button"
@@ -15,26 +25,58 @@ function MenuItemCard({ item, onAdd, isFavorite, onToggleFavorite }) {
             >
                 {isFavorite ? "♥" : "♡"}
             </button>
+
+            {/* Food image */}
             {item.photoUrl ? (
-                <img className="photo" alt={item.name} loading="lazy"/>
+                <img
+                    className="photo"
+                    src={item.photoUrl}
+                    alt={item.name}
+                    loading="lazy"
+                />
             ) : (
                 <div className="thumb" aria-hidden="true">
-                    {item.name.charAt(0)}
+                    {item.name?.charAt(0) || "?"}
                 </div>
             )}
 
             <p className="tag">{item.category}</p>
+
             <h3>{item.name}</h3>
+
+            {/* Sold Out badge */}
+            {isSoldOut && (
+                <span className="sold-out-badge">
+                    SOLD OUT
+                </span>
+            )}
+
             <p className="muted">{item.description}</p>
+
+            {/* Existing Allergen and Halal feature */}
             <AllergenHalalInfo item={item} />
-            <p className="price">RM {item.price.toFixed(2)}</p>
+
+            {/* Food price */}
+            <p className="price">
+                {hasValidPrice
+                    ? `RM ${item.price.toFixed(2)}`
+                    : "Price unavailable"}
+            </p>
+
+            {/* Add to cart */}
             <button
+                type="button"
                 className="btn"
-                disabled={!available}
+                disabled={!available || !hasValidPrice}
                 onClick={() => onAdd(item)}
             >
-                {available ? "Add to cart" : "Sold out"}
+                {!available
+                    ? "Sold out"
+                    : !hasValidPrice
+                    ? "Unavailable"
+                    : "Add to cart"}
             </button>
+
         </article>
     );
 }

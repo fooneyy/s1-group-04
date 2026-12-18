@@ -10,33 +10,82 @@ function MenuList({ items }) {
 
     const [excludedAllergens, setExcludedAllergens] = useState([]);
 
-    const filteredItems = useMemo(() => {
-        if (excludedAllergens.length === 0) {
-            return items;
-        }
+    // Opening Hours and Sold Out feature
+    const [availableOnly, setAvailableOnly] = useState(false);
 
+    const filteredItems = useMemo(() => {
         return items.filter((item) => {
+
+            // Existing allergen filtering
             const itemAllergens = Array.isArray(item.allergens)
                 ? item.allergens
                 : [];
 
-            return !itemAllergens.some((allergen) =>
-                excludedAllergens.includes(allergen),
+            const matchesAllergenFilter = !itemAllergens.some(
+                (allergen) => excludedAllergens.includes(allergen)
+            );
+
+            // New availability filtering
+            const isAvailable =
+                item.soldOut !== true &&
+                item.available !== false;
+
+            const matchesAvailabilityFilter =
+                !availableOnly || isAvailable;
+
+            return (
+                matchesAllergenFilter &&
+                matchesAvailabilityFilter
             );
         });
-    }, [items, excludedAllergens]);
+    }, [items, excludedAllergens, availableOnly]);
+
+    // Prevent unavailable items from being added to cart
+    function handleAddToCart(item) {
+        if (
+            item.soldOut === true ||
+            item.available === false
+        ) {
+            return;
+        }
+
+        addToCart(item);
+    }
 
     return (
         <>
+            {/* Existing allergen filter */}
             <AllergenFilter
                 selected={excludedAllergens}
                 onChange={setExcludedAllergens}
             />
 
+            {/* New availability filter */}
+            <div className="menu-availability-filter">
+                <label>
+                    <input
+                        type="checkbox"
+                        checked={availableOnly}
+                        onChange={(e) =>
+                            setAvailableOnly(e.target.checked)
+                        }
+                    />
+
+                    {" "}Show available items only
+                </label>
+
+                <p className="muted">
+                    Showing {filteredItems.length} of{" "}
+                    {items.length} menu items
+                </p>
+            </div>
+
+            {/* Menu items */}
             {filteredItems.length === 0 ? (
                 <p className="muted" role="status">
-                    No menu items match your allergen filters. Try clearing one
-                    or more filters.
+                    {items.length === 0
+                        ? "No menu items are available yet."
+                        : "No menu items match your filters. Try clearing one or more filters."}
                 </p>
             ) : (
                 <div className="grid">
@@ -44,7 +93,7 @@ function MenuList({ items }) {
                         <MenuItemCard
                             key={item.id}
                             item={item}
-                            onAdd={addToCart}
+                            onAdd={handleAddToCart}
                             isFavorite={isFavorite(item)}
                             onToggleFavorite={toggleFavorite}
                         />
