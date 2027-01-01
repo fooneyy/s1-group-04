@@ -1,7 +1,15 @@
 // Feature: Allergen and Halal Information
 // Owner: 2410285
 
-import { describe, it, expect, vi } from "vitest";
+import {
+    describe,
+    it,
+    expect,
+    vi,
+    beforeEach,
+    afterEach,
+} from "vitest";
+
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -9,6 +17,28 @@ import AllergenHalalInfo from "../features/allergens/AllergenHalalInfo.jsx";
 import AllergenFilter from "../features/allergens/AllergenFilter.jsx";
 import MenuList from "../components/MenuList.jsx";
 import FavoritesProvider from "../context/FavoritesProvider.jsx";
+
+import { ALLERGEN_OPTIONS } from "../features/allergens/allergenOptions.js";
+
+// Mock allergen JSON fetch using the existing allergen options.
+beforeEach(() => {
+    vi.stubGlobal(
+        "fetch",
+        vi.fn(() =>
+            Promise.resolve({
+                ok: true,
+                json: () =>
+                    Promise.resolve({
+                        allergens: ALLERGEN_OPTIONS,
+                    }),
+            })
+        )
+    );
+});
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+});
 
 vi.mock("../hooks/useCart.js", () => ({
     default: () => ({
@@ -29,10 +59,12 @@ describe("Allergen and Halal Information", () => {
                     halalStatus: "vendor-declared-halal",
                     allergens: ["Milk", "Wheat"],
                 }}
-            />,
+            />
         );
 
-        expect(screen.getByText(/Vendor declared halal/i)).toBeInTheDocument();
+        expect(
+            screen.getByText(/Vendor declared halal/i)
+        ).toBeInTheDocument();
 
         expect(screen.getByText("Milk")).toBeInTheDocument();
         expect(screen.getByText("Wheat")).toBeInTheDocument();
@@ -42,7 +74,6 @@ describe("Allergen and Halal Information", () => {
         render(<AllergenHalalInfo item={{ name: "Test meal" }} />);
 
         expect(screen.getByText("Not provided")).toBeInTheDocument();
-
         expect(screen.getByText("Not specified")).toBeInTheDocument();
     });
 
@@ -71,20 +102,21 @@ describe("Allergen and Halal Information", () => {
                         },
                     ]}
                 />
-            </FavoritesProvider>,
+            </FavoritesProvider>
         );
 
         expect(screen.getByText("Peanut noodles")).toBeInTheDocument();
-
         expect(screen.getByText("Plain rice")).toBeInTheDocument();
 
         await user.click(
             screen.getByRole("checkbox", {
                 name: "Peanuts",
-            }),
+            })
         );
 
-        expect(screen.queryByText("Peanut noodles")).not.toBeInTheDocument();
+        expect(
+            screen.queryByText("Peanut noodles")
+        ).not.toBeInTheDocument();
 
         expect(screen.getByText("Plain rice")).toBeInTheDocument();
     });
@@ -93,12 +125,17 @@ describe("Allergen and Halal Information", () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
 
-        render(<AllergenFilter selected={[]} onChange={onChange} />);
+        render(
+            <AllergenFilter
+                selected={[]}
+                onChange={onChange}
+            />
+        );
 
         await user.click(
             screen.getByRole("checkbox", {
                 name: "Peanuts",
-            }),
+            })
         );
 
         expect(onChange).toHaveBeenCalledWith(["Peanuts"]);
