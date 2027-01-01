@@ -33,6 +33,16 @@ Live: https://s1-group-04.web.app
 ## Tech
 React 19 + Vite · React Router · Context API · Firebase Auth, Firestore, Hosting · vite-plugin-pwa (Workbox)
 
+## Offline behaviour (v1.1)
+ 
+| What | Handled by | Strategy / behaviour | Owner |
+|---|---|---|---|
+| App shell (HTML, JS, CSS, icons) | Precache | Precache | Setup lead |
+| Page URLs (/shop/:id, /orders) | navigateFallback | index.html | Setup lead |
+| /__/auth/ (Google sign-in) | Denylist | Network only | Setup lead |
+| Menu photos | menu-images | CacheFirst | Setup lead |
+| Firestore data | Firestore cache | Cached reads, queued writes | Setup lead |
+
 ## Releases
 - v1.0 (13 Dec): every shop + every feature (screen, data, rule)
 - v1.1 (27 Dec): installable, every feature works offline

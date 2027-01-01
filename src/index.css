@@ -427,7 +427,6 @@ a.card:hover {
     height: 64px;
 }
 
-
 /* Week 10: service worker messages */
 .toast {
     position: fixed;
@@ -781,7 +780,6 @@ a.manage-shop-btn:hover {
     margin: 5px 0;
 }
 
-
 /* Disabled Add to cart button */
 
 .menu-card .btn:disabled {
@@ -790,7 +788,6 @@ a.manage-shop-btn:hover {
     cursor: not-allowed;
     opacity: 0.85;
 }
-
 
 /* Vendor opening hours */
 
@@ -802,7 +799,6 @@ a.manage-shop-btn:hover {
 .vendor-opening-hours strong {
     color: var(--text);
 }
-
 
 /* Vendor information card */
 
@@ -821,7 +817,6 @@ a.manage-shop-btn:hover {
 .vendor-info-card .status {
     margin-top: 0.5rem;
 }
-
 
 /* Menu availability summary */
 
@@ -856,7 +851,6 @@ a.manage-shop-btn:hover {
     color: var(--text);
 }
 
-
 /* Available items counter */
 
 .vendor-summary-item:nth-child(2) {
@@ -867,7 +861,6 @@ a.manage-shop-btn:hover {
 .vendor-summary-item:nth-child(2) strong {
     color: #1b7a3a;
 }
-
 
 /* Sold Out counter */
 
@@ -880,7 +873,6 @@ a.manage-shop-btn:hover {
     color: #b3261e;
 }
 
-
 /* Unavailable items counter */
 
 .vendor-summary-item:nth-child(4) {
@@ -891,7 +883,6 @@ a.manage-shop-btn:hover {
 .vendor-summary-item:nth-child(4) strong {
     color: #7a4b00;
 }
-
 
 /* Availability filter */
 
@@ -929,7 +920,6 @@ a.manage-shop-btn:hover {
     margin: 0;
 }
 
-
 /* Closed shop notification */
 
 .vendor-closed-notice {
@@ -944,7 +934,6 @@ a.manage-shop-btn:hover {
     font-weight: 500;
 }
 
-
 /* Management button improvements */
 
 a.manage-shop-btn {
@@ -958,11 +947,9 @@ a.manage-shop-btn:focus-visible {
     outline-offset: 3px;
 }
 
-
 /* Responsive layout for mobile devices */
 
 @media (max-width: 640px) {
-
     .vendor-info-card {
         padding: 1rem;
     }
@@ -995,3 +982,12 @@ a.manage-shop-btn:focus-visible {
 }
 
 /* End of Opening Hours and Sold Out Feature */
+
+.offline-banner {
+    margin: 0;
+    padding: 0.6rem 1.5rem;
+    background: #fff7e0;
+    color: #5c4300;
+    border-bottom: 1px solid #e0a800;
+    font-size: 0.9rem;
+}
