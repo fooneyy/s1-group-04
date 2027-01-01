@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Group project v1.1 · Setup lead <matric>
@@ -63,5 +63,9 @@ export default defineConfig({
         },
         }),
     ],
-  // Paste the existing `test: { ... }` block from your base repo right here
+    // Paste the existing `test: { ... }` block from your base repo right here
+    test: {
+        environment: 'jsdom',
+        setupFiles: './src/setupTests.js',
+    },
 })

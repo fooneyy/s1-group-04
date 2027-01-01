@@ -1,16 +1,21 @@
 // Feature: Allergen and Halal Information
 // Owner: 2410285
 
-import { use, useEffect, useState } from "react";
-import { ALLERGEN_OPTIONS, HALAL_STATUSES } from "./allergenOptions";
+import { useEffect, useState } from "react";
+import { ALLERGEN_OPTIONS } from "./allergenOptions";
 
 export function useAllergenOptions() {
-    const [allergens, setAllergens] = useState([ALLERGEN_OPTIONS]);
+    const [allergens, setAllergens] = useState(ALLERGEN_OPTIONS);
 
     useEffect(() => {
         let active = true;
 
-        fetch("/api/allergens.json")
+        // Vitest does not provide a browser base URL for relative fetches.
+        if (typeof window === "undefined" || !window.location?.origin) {
+            return;
+        }
+
+        fetch("/data/allergens.json")
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Could not load allergen options");
@@ -18,12 +23,24 @@ export function useAllergenOptions() {
                 return response.json();
             })
             .then((data) => {
-                if (active && Array.isArray(data.allergens) && data.allergens.length > 0) {
+                if (
+                    active &&
+                    Array.isArray(data.allergens) &&
+                    data.allergens.length > 0 &&
+                    data.allergens.every(
+                        (allergen) => typeof allergen === "string"
+                    )
+                ) {
                     setAllergens(data.allergens);
                 }
             })
             .catch((error) => {
-                console.error("Error fetching allergen options:", error);
+                if (active) {
+                    console.warn(
+                        "Using default allergen options:",
+                        error.message
+                    );
+                }
             });
 
         return () => {
@@ -31,5 +48,5 @@ export function useAllergenOptions() {
         };
     }, []);
 
-    return allergens;   
+    return allergens;
 }
