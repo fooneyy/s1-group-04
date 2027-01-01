@@ -1,9 +1,11 @@
 // Feature: Allergen and Halal Information
 // Owner: 2410285
 
-import { ALLERGEN_OPTIONS } from "./allergenOptions.js";
+import { useAllergenOptions } from "./useAllergenOptions.js";
 
 function AllergenFilter({ selected, onChange }) {
+    const ALLERGEN_OPTIONS = useAllergenOptions();
+
     function toggle(allergen) {
         onChange(
             selected.includes(allergen)

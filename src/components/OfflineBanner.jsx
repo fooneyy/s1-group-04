@@ -6,7 +6,7 @@ function OfflineBanner() {
     return (
         <p className="offline-banner" role="status">
             You are offline. You see what was loaded on your last visit. Changes
-            are saved on this phone and sent when you reconnect.
+            are saved on this device and sent when you reconnect.
         </p>
     );
 }

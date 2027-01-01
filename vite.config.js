@@ -39,8 +39,14 @@ export default defineConfig({
             runtimeCaching: [
             // ── Feature: <feature> · owner <matric> ──
 
-            // ── Feature: <feature> · owner <matric> ──
-            
+            // ── Feature: Allergen and Halal Information · owner 2410285 ──
+            {
+                urlPattern: ({ url }) => url.pathname === '/data/allergens.json',
+                handler: "StaleWhileRevalidate",
+                options: {
+                    cacheName: "allergen-data"
+                },
+            },
             // ── Feature: <feature> · owner <matric> ──
 
             // ── App: menu photos (links to other sites) · Setup lead ──
