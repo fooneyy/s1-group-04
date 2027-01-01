@@ -991,3 +991,20 @@ a.manage-shop-btn:focus-visible {
     border-bottom: 1px solid #e0a800;
     font-size: 0.9rem;
 }
+
+.cache-note {
+    padding: 8px 12px;
+    margin: 8px 0;
+    border-radius: 6px;
+    background: #fff3cd;
+    color: #664d03;
+    font-size: 0.9rem;
+}
+
+.pending-note {
+    display: inline-block;
+    margin-top: 6px;
+    color: #856404;
+    font-size: 0.85rem;
+    font-weight: 600;
+}

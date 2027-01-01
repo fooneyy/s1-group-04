@@ -3,11 +3,14 @@
 
 import { useEffect, useState } from "react";
 
-import { ALLERGEN_OPTIONS, HALAL_STATUSES } from "./allergenOptions.js";
+import { HALAL_STATUSES } from "./allergenOptions.js";
+import { useAllergenOptions } from "./useAllergenOptions.js";
 
 import { updateMenuItemInfo } from "../../services/vendors.js";
 
 function MenuItemDietaryEditor({ vendorId, item }) {
+    const ALLERGEN_OPTIONS = useAllergenOptions();
+
     const [allergens, setAllergens] = useState(
         Array.isArray(item.allergens) ? item.allergens : [],
     );
@@ -35,20 +38,19 @@ function MenuItemDietaryEditor({ vendorId, item }) {
 
     async function handleSave() {
         setSaving(true);
-        setMessage("");
+        setMessage("Waiting to send...");
 
-        try {
-            await updateMenuItemInfo(vendorId, item.id, {
-                allergens,
-                halalStatus,
+        updateMenuItemInfo(vendorId, item.id, { allergens, halalStatus })
+            .then(() => {
+                setMessage("Dietary information saved.");
+            })
+            .catch((error) => {
+                console.error("Error saving dietary information:", error);
+                setMessage(`Could not save: ${error.code || error.message || error}`);
+            })
+            .finally(() => {
+                setSaving(false);
             });
-
-            setMessage("Dietary information saved.");
-        } catch (error) {
-            setMessage(`Could not save: ${error.message}`);
-        } finally {
-            setSaving(false);
-        }
     }
 
     return (
@@ -102,5 +104,7 @@ function MenuItemDietaryEditor({ vendorId, item }) {
         </div>
     );
 }
+
+fun
 
 export default MenuItemDietaryEditor;

@@ -40,15 +40,21 @@ export function subscribeToVendor(vendorId, onData, onError) {
 // Menus are a subcollection: vendors/{vendorId}/menu/{itemId}
 export function subscribeToMenu(vendorId, onData, onError) {
     return onSnapshot(
-        collection(db, "vendors", vendorId, "menu"),
-        (snapshot) =>
-            onData(
-                snapshot.docs.map((d) => ({
-                    id: d.id,
-                    vendorId,
-                    ...d.data(),
-                })),
-            ),
+        collection(db, "vendors", vendorId, "menu"), {
+            includeMetadataChanges: true,
+        },
+        (snapshot) => {
+            const items = snapshot.docs.map((d) => ({
+                id: d.id,
+                vendorId,
+                ...d.data(),
+                pending: d.metadata.hasPendingWrites,
+            }));
+
+            onData(items, {
+                fromCache: snapshot.metadata.fromCache,
+            });
+        },
         onError,
     );
 }
@@ -122,11 +128,11 @@ export const setItemAvailable = (
     );
 
 //Allergen and Halal Information: Update only the dietary fields on one menu item
-export const updateMenuItemInfo = (vendorId, itemId, { allergens, halalStatus }) =>
+export const updateMenuItemInfo = (vendorId, itemId, { allergens, halalStatus }, ) =>
     updateDoc(doc(db, "vendors", vendorId, "menu", itemId), {
         allergens: Array.isArray(allergens) ? allergens : [],
         halalStatus: HALAL_STATUSES.has(halalStatus) ? halalStatus : "unknown",
-    });
+    }, );
 
 export const deleteMenuItem = (vendorId, itemId) =>
     deleteDoc(doc(db, "vendors", vendorId, "menu", itemId));
