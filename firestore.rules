@@ -9,7 +9,7 @@ service cloud.firestore {
 
         function isUser(uid) {
             return signedIn() &&
-                request.auth.uid == uid;
+            request.auth.uid == uid;
         }
 
         function userDoc() {
@@ -24,7 +24,7 @@ service cloud.firestore {
 
         function vendorOwner(vendorId) {
             return get(
-                /databases/$(database)/documents/vendors/$(vendorId)
+            /databases/$(database)/documents/vendors/$(vendorId)
             ).data.ownerUid;
         }
 
@@ -38,15 +38,48 @@ service cloud.firestore {
         function validOpeningHours() {
             return request.resource.data.openHours is string
                 && request.resource.data.openHours.matches(
-                    '^([01][0-9]|2[0-3]):[0-5][0-9] - ([01][0-9]|2[0-3]):[0-5][0-9]$'
-                );
+            '^([01][0-9]|2[0-3]):[0-5][0-9] - ([01][0-9]|2[0-3]):[0-5][0-9]$'
+            );
         }
 
         function validAvailability() {
             return request.resource.data.available is bool
                 && request.resource.data.soldOut is bool
                 && request.resource.data.available
-                    != request.resource.data.soldOut;
+            != request.resource.data.soldOut;
+        }
+
+        // Feature: Allergen and Halal Information
+        // Owner: 2410285 
+
+        function validAllergens() {
+            return request.resource.data.allergens is list
+                && request.resource.data.allergens.size() <= 13
+                && request.resource.data.allergens
+            .hasOnly([
+            "Milk",
+            "Eggs",
+            "Peanuts",
+            "Tree Nuts",
+            "Soy",
+            "Wheat",
+            "Fish",
+            "Shellfish",
+            "Sesame",
+            "Mustard",
+            "Celery",
+            "Lupin",
+            "Sulphites",
+            ]);
+        }
+
+        function validHalalStatus() {
+            return request.resource.data.halalStatus is string
+                && request.resource.data.halalStatus in [
+            "unknown",
+            "vendor-declared-halal",
+            "not-halal",
+            ];
         }
 
         // Users
@@ -60,10 +93,10 @@ service cloud.firestore {
 
             allow update: if isAdmin()
                 || (
-                    isUser(uid)
-                    && request.resource.data.role
-                        == resource.data.role
-                );
+            isUser(uid)
+                && request.resource.data.role
+            == resource.data.role
+            );
 
             allow delete: if isAdmin();
         }
@@ -75,32 +108,32 @@ service cloud.firestore {
             allow read: if resource.data.approved == true
                 || isAdmin()
                 || (
-                    signedIn()
-                    && resource.data.ownerUid == request.auth.uid
-                );
+            signedIn()
+                && resource.data.ownerUid == request.auth.uid
+            );
 
             allow create: if isAdmin()
                 || (
-                    signedIn()
-                    && request.resource.data.ownerUid
-                        == request.auth.uid
-                    && request.resource.data.approved == false
-                );
+            signedIn()
+                && request.resource.data.ownerUid
+            == request.auth.uid
+                && request.resource.data.approved == false
+            );
 
             allow update: if (
-                isAdmin()
+            isAdmin()
                 || (
-                    signedIn()
-                    && resource.data.ownerUid == request.auth.uid
-                    && request.resource.data.approved
-                        == resource.data.approved
-                    && request.resource.data.ownerUid
-                        == resource.data.ownerUid
-                )
+            signedIn()
+                && resource.data.ownerUid == request.auth.uid
+                && request.resource.data.approved
+            == resource.data.approved
+                && request.resource.data.ownerUid
+            == resource.data.ownerUid
             )
-            && (
-                !request.resource.data.diff(resource.data)
-                    .affectedKeys().hasAny(['openHours'])
+            )
+                && (
+            !request.resource.data.diff(resource.data)
+            .affectedKeys().hasAny(['openHours'])
                 || validOpeningHours()
             );
 
@@ -113,18 +146,63 @@ service cloud.firestore {
                 allow read: if true;
 
                 allow create: if (
-                    isAdmin() || ownsVendor(vendorId)
+                isAdmin() || ownsVendor(vendorId)
                 )
-                && validAvailability();
+                    && validAvailability()
+
+                    && (
+                !request.resource.data.keys()
+                .hasAny(['allergens', 'halalStatus'])
+
+                    || (
+                ownsVendor(vendorId)
+
+                    && (
+                !request.resource.data.keys()
+                .hasAny(['allergens'])
+                    || validAllergens()
+                )
+
+                    && (
+                !request.resource.data.keys()
+                .hasAny(['halalStatus'])
+                    || validHalalStatus()
+                )
+                )
+                );
 
                 allow update: if (
-                    isAdmin() || ownsVendor(vendorId)
+                isAdmin() || ownsVendor(vendorId)
                 )
-                && (
-                    !request.resource.data.diff(resource.data)
-                        .affectedKeys()
-                        .hasAny(['available', 'soldOut'])
+                    && (
+                !request.resource.data.diff(resource.data)
+                .affectedKeys()
+                .hasAny(['available', 'soldOut'])
                     || validAvailability()
+                )
+
+                    && (
+                !request.resource.data.diff(resource.data)
+                .affectedKeys()
+                .hasAny(['allergens', 'halalStatus'])
+
+                    || (
+                ownsVendor(vendorId)
+
+                    && (
+                !request.resource.data.diff(resource.data)
+                .affectedKeys()
+                .hasAny(['allergens'])
+                    || validAllergens()
+                )
+
+                    && (
+                !request.resource.data.diff(resource.data)
+                .affectedKeys()
+                .hasAny(['halalStatus'])
+                    || validHalalStatus()
+                )
+                )
                 );
 
                 allow delete: if isAdmin()
@@ -138,44 +216,44 @@ service cloud.firestore {
 
             allow read: if signedIn()
                 && (
-                    resource.data.studentUid == request.auth.uid
-                    || resource.data.vendorOwnerUid
-                        == request.auth.uid
-                    || isAdmin()
-                );
+            resource.data.studentUid == request.auth.uid
+                || resource.data.vendorOwnerUid
+            == request.auth.uid
+                || isAdmin()
+            );
 
             allow create: if signedIn()
                 && request.resource.data.studentUid
-                    == request.auth.uid
+            == request.auth.uid
                 && request.resource.data.status == 'Received'
                 && request.resource.data.vendorOwnerUid
-                    == vendorOwner(
-                        request.resource.data.vendorId
-                    );
+            == vendorOwner(
+            request.resource.data.vendorId
+            );
 
             // Vendor order status updates
 
             allow update: if signedIn()
                 && resource.data.vendorOwnerUid
-                    == request.auth.uid
+            == request.auth.uid
                 && request.resource.data.diff(resource.data)
-                    .affectedKeys().hasOnly(['status'])
+            .affectedKeys().hasOnly(['status'])
                 && (
-                    (
-                        resource.data.status == 'Received'
-                        && request.resource.data.status
-                            == 'Preparing'
-                    )
-                    || (
-                        resource.data.status == 'Preparing'
-                        && request.resource.data.status == 'Ready'
-                    )
-                    || (
-                        resource.data.status == 'Ready'
-                        && request.resource.data.status
-                            == 'Collected'
-                    )
-                );
+            (
+            resource.data.status == 'Received'
+                && request.resource.data.status
+            == 'Preparing'
+            )
+                || (
+            resource.data.status == 'Preparing'
+                && request.resource.data.status == 'Ready'
+            )
+                || (
+            resource.data.status == 'Ready'
+                && request.resource.data.status
+            == 'Collected'
+            )
+            );
 
             // Student pickup time updates
 
@@ -183,10 +261,10 @@ service cloud.firestore {
                 && resource.data.studentUid == request.auth.uid
                 && resource.data.status == 'Received'
                 && request.time
-                    < resource.data.createdAt
-                        + duration.value(5, 'm')
+            < resource.data.createdAt
+            + duration.value(5, 'm')
                 && request.resource.data.diff(resource.data)
-                    .affectedKeys().hasOnly(['pickupTime']);
+            .affectedKeys().hasOnly(['pickupTime']);
 
             // Student order cancellation
 
@@ -194,8 +272,8 @@ service cloud.firestore {
                 && resource.data.studentUid == request.auth.uid
                 && resource.data.status == 'Received'
                 && request.time
-                    < resource.data.createdAt
-                        + duration.value(5, 'm');
+            < resource.data.createdAt
+            + duration.value(5, 'm');
         }
     }
 }
